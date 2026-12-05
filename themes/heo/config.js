@@ -24,7 +24,7 @@ const CONFIG = {
 
   // 首页顶部通知条滚动内容，如不需要可以留空 []
   HEO_NOTICE_BAR: [
-    { title: '欢迎来到我的博客', url: 'https://www.yuankang.top' }
+    { title: '欢迎来到我的博客', url: 'https://eric-dun.vercel.app' }
   ],
 
   // 英雄区左右侧组件颠倒位置
@@ -38,7 +38,7 @@ const CONFIG = {
   HEO_HERO_TITLE_3: 'ERIC HELLO WORLD',
   HEO_HERO_TITLE_4: '群星闪耀',
   HEO_HERO_TITLE_5: 'Good Good Study  Day Day Up',
-  HEO_HERO_TITLE_LINK: 'https://www.yuankang.top',
+  HEO_HERO_TITLE_LINK: 'https://eric-dun.vercel.app',
   // 英雄区遮罩文字
   HEO_HERO_COVER_TITLE: '随便逛逛',
 
@@ -74,7 +74,7 @@ const CONFIG = {
   HEO_INFO_CARD_ICON_ORCID: 'fab fa-orcid',
   HEO_INFO_CARD_ICON_CSDN: 'fab fa-csdn',
   HEO_INFO_CARD_ICON_JUEJIN: 'fab fa-juejin',
-  HEO_INFO_CARD_URL3: 'https://www.yuankang.top',
+  HEO_INFO_CARD_URL3: 'https://eric-dun.vercel.app',
   HEO_INFO_CARD_TEXT3: '了解更多',
 
   // 用户技能图标
