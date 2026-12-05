@@ -44,9 +44,10 @@ describe('POST /api/revalidate', () => {
   let errorSpy
 
   beforeEach(() => {
-    cleanCache.mockClear()
-    clearCache.mockClear()
-    markNotionDataCacheBypass.mockClear()
+    cleanCache.mockReset()
+    clearCache.mockReset()
+    markNotionDataCacheBypass.mockReset()
+    markNotionDataCacheBypass.mockResolvedValue(undefined)
     process.env.REVALIDATION_TOKEN = TOKEN
     errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {})
   })
@@ -135,6 +136,29 @@ describe('POST /api/revalidate', () => {
     const logged = errorSpy.mock.calls.flat().join(' ')
     expect(logged).not.toContain(TOKEN)
     expect(logged).toContain('[revalidate] path failed')
+  })
+
+  it('still revalidates when the file cache cannot be cleared', async () => {
+    cleanCache.mockImplementation(() => {
+      throw new Error('read-only filesystem')
+    })
+    const res = mockRes()
+    await handler(
+      {
+        method: 'POST',
+        headers: { authorization: `Bearer ${TOKEN}` },
+        body: { path: '/' }
+      },
+      res
+    )
+    expect(res.statusCode).toBe(200)
+    expect(res.body.ok).toBe(true)
+    expect(res.body.dataCachePurged).toBe(true)
+    expect(res.revalidate).toHaveBeenCalledWith('/')
+    const logged = errorSpy.mock.calls.flat().join(' ')
+    expect(logged).toContain('[revalidate] file purge skipped')
+    expect(logged).not.toContain(TOKEN)
+    expect(logged).not.toContain('read-only filesystem')
   })
 
   it('rejects paths outside the site', async () => {

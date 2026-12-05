@@ -27,9 +27,29 @@ export const config = {
   }
 }
 
-function purgeLocalDataCache() {
-  clearCache()
-  cleanCache()
+async function purgeDataCaches() {
+  let bypassed = false
+  let memoryCleared = false
+  try {
+    await markNotionDataCacheBypass()
+    bypassed = true
+  } catch {
+    console.error('[revalidate] bypass mark failed')
+  }
+  try {
+    clearCache()
+    memoryCleared = true
+  } catch {
+    console.error('[revalidate] memory purge failed')
+  }
+  try {
+    // The deployment filesystem is often read-only. Missing this cleanup
+    // must not fail the request; the bypass flag skips those reads.
+    cleanCache()
+  } catch {
+    console.error('[revalidate] file purge skipped')
+  }
+  return bypassed && memoryCleared
 }
 
 export default async function handler(req, res) {
@@ -70,14 +90,7 @@ export default async function handler(req, res) {
     })
   }
 
-  let dataCachePurged = false
-  try {
-    await markNotionDataCacheBypass()
-    purgeLocalDataCache()
-    dataCachePurged = true
-  } catch {
-    console.error('[revalidate] data cache purge failed')
-  }
+  const dataCachePurged = await purgeDataCaches()
 
   const results = []
   for (const path of resolved.paths) {
