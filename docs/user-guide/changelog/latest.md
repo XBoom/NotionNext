@@ -2,6 +2,10 @@
 
 > 当前主线：**4.10.3**（见根目录 `package.json`）
 
+## 未升版本号的增量
+
+- 按需 ISR：`POST /api/revalidate`。鉴权只读取环境变量 `REVALIDATION_TOKEN`。请求头为 `Authorization`（Bearer），JSON 字段为 `token`。说明见 [按需 ISR 重新验证](../config/on-demand-revalidation.md)。
+
 ## 4.10.3 发布要点
 
 本版本重点优化 Magzine 主题、字体资源、构建缓存和 Notion 数据过滤，并合入社区站数据库、视图筛选、Heo / Fuwari / Hexo / Matery 主题体验与依赖安全更新。

@@ -3,6 +3,7 @@
 | 文档 | 说明 |
 | --- | --- |
 | [基础功能](./site-basics.md) | 站点开关与常用项 |
+| [按需 ISR 重新验证](./on-demand-revalidation.md) | `POST /api/revalidate` |
 | [URL 自定义](./url-customize.md) | 路径、重定向 |
 | [Algolia](./algolia.md) | 站内搜索 |
 

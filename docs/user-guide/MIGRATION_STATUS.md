@@ -32,6 +32,7 @@
 | [reference/notion-4x.md](./reference/notion-4x.md) | 近年 Notion / 站点能力 |
 | [themes/THEMES_CATALOG.md](./themes/THEMES_CATALOG.md) | 25 主题说明与配置前缀 |
 | [changelog/latest.md](./changelog/latest.md) | 4.9.5.x 要点（非复制 v4.0 全文） |
+| [config/on-demand-revalidation.md](./config/on-demand-revalidation.md) | 按需 ISR：`POST /api/revalidate` |
 
 维护时：改功能 → 先改 `conf/` → 再改 `reference/features.md` 与相关 user-guide 篇目。
 

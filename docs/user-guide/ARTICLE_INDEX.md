@@ -110,3 +110,9 @@
 | 👨‍👦‍👦 获取帮助 | `my-service` | [help/support.md](./help/support.md) |
 | 💪 支持我们 | `support-notion-next` | [help/support-notion-next.md](./help/support-notion-next.md) |
 | 💪 支持我们 | `crowdfunding` | [help/crowdfunding.md](./help/crowdfunding.md) |
+
+## 仓库新增（非旧站迁移）
+
+| 栏目 | 说明 | 本地文档 |
+| --- | --- | --- |
+| 🛠 站点配置 | 按需 ISR 重新验证 | [config/on-demand-revalidation.md](./config/on-demand-revalidation.md) |
