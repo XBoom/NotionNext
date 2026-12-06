@@ -1,5 +1,9 @@
-import BLOG from '@/blog.config'
 import { clearDataCache } from '@/lib/cache/cache_manager'
+import {
+  extractPresentedToken,
+  getExpectedRevalidationToken,
+  tokensMatch
+} from '@/lib/server/onDemandRevalidate'
 import {
   collectRevalidationPaths,
   normalizeRevalidationPath,
@@ -12,7 +16,12 @@ export const config = {
   maxDuration: 60
 }
 
-/** Explicit data invalidation precedes page regeneration when requested. */
+/**
+ * POST /api/revalidate
+ * Header: Authorization (Bearer)
+ * JSON body field: token
+ * REVALIDATION_TOKEN is read from the server environment only.
+ */
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store')
   if (req.method !== 'POST') {
@@ -21,17 +30,13 @@ export default async function handler(req, res) {
       .status(405)
       .json({ ok: false, message: 'Method Not Allowed. Use POST.' })
   }
-  const token = process.env.REVALIDATION_TOKEN || BLOG.REVALIDATION_TOKEN
+  const token = getExpectedRevalidationToken()
   if (!token)
     return res.status(503).json({
       ok: false,
       message: 'Revalidation is disabled: REVALIDATION_TOKEN not set'
     })
-  const authHeader = req.headers.authorization || ''
-  const receivedToken = authHeader.startsWith('Bearer ')
-    ? authHeader.slice(7)
-    : req.body?.token || ''
-  if (receivedToken !== token)
+  if (!tokensMatch(extractPresentedToken(req), token))
     return res.status(401).json({ ok: false, message: 'Unauthorized' })
 
   const { path, paths, all, invalidateData, batchSize = 25 } = req.body || {}

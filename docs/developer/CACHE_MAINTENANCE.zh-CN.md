@@ -3,7 +3,7 @@
 维护接口只接受 POST，并返回 `Cache-Control: no-store`。未配置令牌时返回 503，错误令牌返回 401。
 
 - `/api/cache` 使用 `Authorization: Bearer <CACHE_REVALIDATION_TOKEN>`，清理文件、内存和已配置的 Redis 数据缓存；不会自动重建 ISR 页面。
-- `/api/revalidate` 使用 `Authorization: Bearer <REVALIDATION_TOKEN>`，按请求范围重建页面。兼容请求体中的 `token` 字段。
+- `/api/revalidate` 使用 `Authorization: Bearer <REVALIDATION_TOKEN>`，按请求范围重建页面。兼容请求体中的 `token` 字段。查询字符串中的令牌会被忽略，令牌不从 `blog.config.js` 读取，也不写入日志或响应。
 
 请求体支持 `{"path":"/article/example"}`、`{"paths":["/","/article/example"]}` 或 `{"all":true}`。批量输入限制为 1 至 500 个站内路径；不接受完整 URL、API 路径、查询参数或路径穿越片段。
 

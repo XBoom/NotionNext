@@ -12,7 +12,8 @@
 | `KEYWORDS` | SEO 关键词 |
 | `APPEARANCE` | `light` / `dark` / `auto` |
 | `APPEARANCE_DARK_TIME` | 自动夜间时段，如 `[18, 6]` |
-| `NEXT_REVALIDATE_SECOND` | ISR 缓存秒数，越大越省 Vercel 额度 |
+| `NEXT_REVALIDATE_SECOND` | ISR 缓存秒数。实际读取的环境变量是 `NEXT_PUBLIC_REVALIDATE_SECOND`，未设置时默认 60。越大越省 Vercel 额度 |
+| `REVALIDATION_TOKEN` | 仅服务端环境变量，不进入 `blog.config.js`。`POST /api/revalidate` 用请求头 `Authorization`（Bearer）或 JSON 字段 `token` 鉴权后刷新 ISR |
 | `PSEUDO_STATIC` | URL 以 `.html` 结尾 |
 | `ENABLE_RSS` | RSS 生成 |
 | `RSS_FULL_CONTENT` | RSS 是否包含文章全文；默认 `true`，设为 `false` 时仅返回文章摘要 |
