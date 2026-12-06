@@ -269,7 +269,7 @@ function TopGroup(props) {
  * 获取推荐置顶文章
  */
 function getTopPosts({ latestPosts, allNavPages }) {
-  // 默认展示最近更新
+  // 未配置推荐标签时，展示按发表日排序的最新文章
   if (
     !siteConfig('HEO_HERO_RECOMMEND_POST_TAG', null, CONFIG) ||
     siteConfig('HEO_HERO_RECOMMEND_POST_TAG', null, CONFIG) === ''
