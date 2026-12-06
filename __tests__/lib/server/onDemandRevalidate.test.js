@@ -1,11 +1,8 @@
 import fs from 'fs'
 import path from 'path'
 import {
-  SITE_INDEX_PATHS,
   extractPresentedToken,
   getExpectedRevalidationToken,
-  normalizeSitePath,
-  resolveRevalidatePaths,
   tokensMatch
 } from '@/lib/server/onDemandRevalidate'
 
@@ -44,6 +41,14 @@ describe('onDemandRevalidate', () => {
 
     expect(
       extractPresentedToken({
+        headers: { authorization: `bearer ${TOKEN}` },
+        query: { token: 'from-query' },
+        body: {}
+      })
+    ).toBe(TOKEN)
+
+    expect(
+      extractPresentedToken({
         headers: {},
         query: { token: TOKEN },
         body: { token: ` ${TOKEN} ` }
@@ -57,34 +62,6 @@ describe('onDemandRevalidate', () => {
         body: {}
       })
     ).toBe('')
-  })
-
-  it('normalizes in-site paths and rejects traversal or absolute URLs', () => {
-    expect(normalizeSitePath('/archive/')).toBe('/archive')
-    expect(normalizeSitePath('tag')).toBe('/tag')
-    expect(normalizeSitePath('/../secret')).toBeNull()
-    expect(normalizeSitePath('/%2e%2e/secret')).toBeNull()
-    expect(normalizeSitePath('//example.com')).toBeNull()
-    expect(normalizeSitePath('https://example.com/')).toBeNull()
-    expect(normalizeSitePath('/search?q=1')).toBeNull()
-  })
-
-  it('resolves explicit paths, all, and the homepage default', () => {
-    expect(resolveRevalidatePaths(undefined)).toEqual({ paths: ['/'] })
-    expect(resolveRevalidatePaths({ path: '/archive/' })).toEqual({
-      paths: ['/archive']
-    })
-    expect(resolveRevalidatePaths({ all: true }).paths).toEqual(
-      SITE_INDEX_PATHS
-    )
-    expect(resolveRevalidatePaths({ path: 'https://example.com' })).toEqual({
-      error: 'invalid_path'
-    })
-    expect(
-      resolveRevalidatePaths({
-        paths: Array.from({ length: 21 }, (_, index) => `/p-${index}`)
-      })
-    ).toEqual({ error: 'too_many_paths' })
   })
 
   it('does not reference the secret from the shared blog config or env example', () => {

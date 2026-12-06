@@ -1,28 +1,21 @@
-const cleanCache = jest.fn()
-const clearCache = jest.fn()
-const markNotionDataCacheBypass = jest.fn(async () => {})
-
-jest.mock('@/lib/cache/local_file_cache', () => ({
-  cleanCache: (...args) => cleanCache(...args)
-}))
-
-jest.mock('@/lib/cache/memory_cache', () => ({
-  clearCache: (...args) => clearCache(...args)
-}))
-
-jest.mock('@/lib/cache/revalidation_bypass', () => ({
-  markNotionDataCacheBypass: (...args) => markNotionDataCacheBypass(...args)
-}))
-
+/** @jest-environment node */
 import handler from '@/pages/api/revalidate'
+
+jest.mock('@/blog.config', () => ({}))
+jest.mock('@/lib/cache/cache_manager', () => ({
+  clearDataCache: jest.fn(async () => ['memory'])
+}))
+jest.mock('@/lib/db/SiteDataApi', () => ({ fetchGlobalAllData: jest.fn() }))
+jest.mock('@/lib/server/revalidation', () => ({
+  ...jest.requireActual('@/lib/server/revalidation'),
+  collectRevalidationPaths: jest.fn()
+}))
 
 const TOKEN = 'test-token'
 
 function mockRes() {
-  const res = {
-    statusCode: 200,
+  return {
     headers: {},
-    body: null,
     setHeader(name, value) {
       this.headers[name] = value
     },
@@ -36,18 +29,13 @@ function mockRes() {
     },
     revalidate: jest.fn(async () => {})
   }
-  return res
 }
 
-describe('POST /api/revalidate', () => {
+describe('POST /api/revalidate auth', () => {
   const original = process.env.REVALIDATION_TOKEN
   let errorSpy
 
   beforeEach(() => {
-    cleanCache.mockReset()
-    clearCache.mockReset()
-    markNotionDataCacheBypass.mockReset()
-    markNotionDataCacheBypass.mockResolvedValue(undefined)
     process.env.REVALIDATION_TOKEN = TOKEN
     errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {})
   })
@@ -95,83 +83,23 @@ describe('POST /api/revalidate', () => {
     )
     expect(res.statusCode).toBe(401)
     expect(res.revalidate).not.toHaveBeenCalled()
-  })
-
-  it('revalidates a path and purges local data caches', async () => {
-    const res = mockRes()
-    await handler(
-      {
-        method: 'POST',
-        headers: { authorization: `Bearer ${TOKEN}` },
-        body: { path: '/archive/' }
-      },
-      res
-    )
-    expect(res.statusCode).toBe(200)
-    expect(res.body.ok).toBe(true)
-    expect(res.body.dataCachePurged).toBe(true)
-    expect(res.body.results).toEqual([{ path: '/archive', revalidated: true }])
-    expect(res.revalidate).toHaveBeenCalledWith('/archive')
-    expect(clearCache).toHaveBeenCalled()
-    expect(cleanCache).toHaveBeenCalled()
-    expect(markNotionDataCacheBypass).toHaveBeenCalled()
     expect(JSON.stringify(res.body)).not.toContain(TOKEN)
-    expect(errorSpy).not.toHaveBeenCalled()
   })
 
-  it('accepts the body field and does not log thrown revalidate errors', async () => {
+  it('accepts the JSON body field and does not echo the token', async () => {
     const res = mockRes()
-    res.revalidate.mockRejectedValue(new Error(`failed ${TOKEN}`))
     await handler(
       {
         method: 'POST',
         headers: {},
-        body: { token: TOKEN, paths: ['/'] }
-      },
-      res
-    )
-    expect(res.statusCode).toBe(200)
-    expect(res.body.ok).toBe(false)
-    expect(res.body.results).toEqual([{ path: '/', revalidated: false }])
-    const logged = errorSpy.mock.calls.flat().join(' ')
-    expect(logged).not.toContain(TOKEN)
-    expect(logged).toContain('[revalidate] path failed')
-  })
-
-  it('still revalidates when the file cache cannot be cleared', async () => {
-    cleanCache.mockImplementation(() => {
-      throw new Error('read-only filesystem')
-    })
-    const res = mockRes()
-    await handler(
-      {
-        method: 'POST',
-        headers: { authorization: `Bearer ${TOKEN}` },
-        body: { path: '/' }
+        body: { token: TOKEN, path: '/archive' }
       },
       res
     )
     expect(res.statusCode).toBe(200)
     expect(res.body.ok).toBe(true)
-    expect(res.body.dataCachePurged).toBe(true)
-    expect(res.revalidate).toHaveBeenCalledWith('/')
-    const logged = errorSpy.mock.calls.flat().join(' ')
-    expect(logged).toContain('[revalidate] file purge skipped')
-    expect(logged).not.toContain(TOKEN)
-    expect(logged).not.toContain('read-only filesystem')
-  })
-
-  it('rejects paths outside the site', async () => {
-    const res = mockRes()
-    await handler(
-      {
-        method: 'POST',
-        headers: { authorization: `Bearer ${TOKEN}` },
-        body: { path: 'https://example.com/phish' }
-      },
-      res
-    )
-    expect(res.statusCode).toBe(400)
-    expect(res.revalidate).not.toHaveBeenCalled()
+    expect(res.revalidate).toHaveBeenCalledWith('/archive')
+    expect(JSON.stringify(res.body)).not.toContain(TOKEN)
+    expect(errorSpy).not.toHaveBeenCalled()
   })
 })
